@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patrimoine Naturel d'Algérie — SmartTreeAge</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0 }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:#f0fdf4; color:#0f172a; min-height:100vh }
+
+.topbar { background:linear-gradient(135deg,#0d1f14,#1a3325); color:#fff;
+          padding:14px 24px; display:flex; align-items:center; justify-content:space-between;
+          box-shadow:0 2px 12px rgba(0,0,0,.15) }
+.topbar a { color:#86efac; text-decoration:none; font-weight:600; font-size:14px }
+.topbar a:hover { color:#4ade80 }
+.brand { font-size:18px; font-weight:700; display:flex; align-items:center; gap:8px }
+
+.container { max-width:1100px; margin:30px auto; padding:0 20px }
+
+.hero { background:linear-gradient(135deg,#0d1f14,#1a3325,#22c55e);
+        color:#fff; border-radius:20px; padding:36px; text-align:center;
+        margin-bottom:30px; position:relative; overflow:hidden }
+.hero::before { content:''; position:absolute; inset:0; opacity:.06;
+                background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E🫒%3C/text%3E%3C/svg%3E") }
+.hero-icon { font-size:56px; margin-bottom:12px; position:relative }
+.hero h1 { font-size:28px; font-weight:800; position:relative }
+.hero p { font-size:14px; opacity:.9; margin-top:8px; max-width:700px; margin-left:auto; margin-right:auto;
+          line-height:1.7; position:relative }
+
+.section-title { font-size:13px; font-weight:700; color:#475569; text-transform:uppercase;
+                 letter-spacing:1.2px; margin:30px 0 14px; padding-left:12px;
+                 border-left:4px solid #22c55e }
+
+.tree-card { background:#fff; border-radius:16px; padding:0; margin-bottom:24px;
+             border:1px solid #e2e8f0; box-shadow:0 4px 14px rgba(0,0,0,.06);
+             overflow:hidden; transition:.3s }
+.tree-card:hover { transform:translateY(-2px); box-shadow:0 12px 24px rgba(0,0,0,.1) }
+.tree-header { background:linear-gradient(135deg,#0d1f14,#22c55e);
+               color:#fff; padding:24px 28px; position:relative; overflow:hidden }
+.tree-header::after { content:''; position:absolute; right:-30px; top:50%; transform:translateY(-50%);
+                       font-size:140px; opacity:.13 }
+.tree-card.olivier .tree-header::after { content:'🫒' }
+.tree-card.mascara .tree-header::after { content:'🌳' }
+.tree-name { font-size:24px; font-weight:800 }
+.tree-latin { font-size:13px; opacity:.8; font-style:italic; margin-top:4px }
+.tree-stats { display:flex; gap:24px; margin-top:14px; flex-wrap:wrap }
+.tree-stat { display:flex; align-items:center; gap:8px; font-size:13px }
+.tree-stat strong { font-size:18px; font-weight:800; color:#bbf7d0 }
+
+.tree-body { padding:24px 28px }
+.tree-body h3 { font-size:15px; font-weight:700; color:#0d1f14;
+                margin:14px 0 8px; display:flex; align-items:center; gap:8px }
+.tree-body p { font-size:14px; color:#475569; line-height:1.7; margin-bottom:8px }
+
+.fact-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+             gap:12px; margin:18px 0 8px }
+.fact-tile { background:#f0fdf4; border-radius:10px; padding:14px;
+             border-left:3px solid #22c55e }
+.fact-icon { font-size:20px; margin-bottom:4px }
+.fact-label { font-size:10px; font-weight:600; color:#065f46;
+              text-transform:uppercase; letter-spacing:.5px; margin-bottom:3px }
+.fact-value { font-size:14px; font-weight:700; color:#0d1f14; line-height:1.4 }
+
+.maps-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;
+            padding-top:18px; border-top:1px solid #e2e8f0 }
+.btn-map { display:inline-flex; align-items:center; gap:8px;
+           padding:11px 18px; border-radius:10px; text-decoration:none;
+           font-size:13px; font-weight:600; transition:.2s }
+.btn-map.primary { background:linear-gradient(135deg,#22c55e,#16a34a); color:#fff }
+.btn-map.primary:hover { transform:translateY(-1px); box-shadow:0 6px 14px rgba(34,197,94,.35) }
+.btn-map.secondary { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe }
+.btn-map.secondary:hover { background:#dbeafe }
+
+.context-box { background:#fffbeb; border:1px solid #fcd34d; border-radius:12px;
+               padding:16px 20px; margin:30px 0; border-left:4px solid #f59e0b }
+.context-box h3 { color:#92400e; font-size:14px; font-weight:700;
+                  margin-bottom:8px; display:flex; align-items:center; gap:8px }
+.context-box p { color:#78350f; font-size:13px; line-height:1.7 }
+
+.thesis-card { background:#fff; border-radius:14px; padding:24px;
+               border:1px solid #e2e8f0; margin-top:30px }
+.thesis-card h3 { font-size:15px; font-weight:700; color:#0d1f14;
+                  margin-bottom:14px; display:flex; align-items:center; gap:8px }
+.thesis-card ul { list-style:none; padding:0 }
+.thesis-card li { padding:8px 0; font-size:13px; color:#475569;
+                  display:flex; align-items:flex-start; gap:8px;
+                  border-bottom:1px solid #f1f5f9 }
+.thesis-card li:last-child { border-bottom:none }
+.thesis-card li::before { content:'✓'; color:#22c55e; font-weight:700; flex-shrink:0 }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">🌳 SmartTreeAge · Patrimoine Naturel</div>
+  <div>
+    <a href="/dashboard">📊 Dashboard</a>  &nbsp;
+    <a href="/about">ℹ️ À Propos</a>  &nbsp;
+    <a href="/logout">⏻ Logout</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="hero">
+    <div class="hero-icon">🫒</div>
+    <h1>Patrimoine Forestier d'Algérie</h1>
+    <p>Études de cas d'arbres historiques emblématiques utilisés pour valider notre approche
+       SmartTreeAge — estimation non-destructive de l'âge par traitement d'images et IA.</p>
+  </div>
+
+  <!-- OLIVIER DE SOUK AHRAS -->
+  <div class="section-title">🫒 Cas d'étude n°1 — Souk Ahras</div>
+
+  <div class="tree-card olivier">
+    <div class="tree-header">
+      <div class="tree-name">L'Olivier Millénaire de Saint Augustin</div>
+      <div class="tree-latin">Olea europaea — Olivier</div>
+      <div class="tree-stats">
+        <div class="tree-stat">📅 <strong>+2000</strong> ans estimés</div>
+        <div class="tree-stat">📍 <strong>Souk Ahras</strong>, Nord-Est Algérie</div>
+        <div class="tree-stat">🏛️ <strong>Patrimoine</strong> millénaire</div>
+      </div>
+    </div>
+    <div class="tree-body">
+      <h3>📜 Importance historique et patrimoniale</h3>
+      <p>L'olivier de Saint Augustin est considéré comme l'<strong>un des arbres les plus anciens d'Algérie</strong>.
+         Cet arbre est associé à <strong>Saint Augustin</strong>, figure majeure de l'histoire religieuse,
+         né à Tagaste (l'actuelle Souk Ahras) en 354 après J.-C. Sa longévité exceptionnelle illustre la
+         résistance des espèces méditerranéennes et constitue un patrimoine naturel et culturel de grande valeur.</p>
+
+      <div class="fact-grid">
+        <div class="fact-tile">
+          <div class="fact-icon">🌿</div>
+          <div class="fact-label">Espèce</div>
+          <div class="fact-value">Olea europaea</div>
+        </div>
+        <div class="fact-tile">
+          <div class="fact-icon">📅</div>
+          <div class="fact-label">Âge estimé</div>
+          <div class="fact-value">+2000 ans</div>
+        </div>
+        <div class="fact-tile">
+          <div class="fact-icon">🌡️</div>
+          <div class="fact-label">Climat</div>
+          <div class="fact-value">Méditerranéen Csa</div>
+        </div>
+        <div class="fact-tile">
+          <div class="fact-icon">⛰️</div>
+          <div class="fact-label">Altitude</div>
+          <div class="fact-value">~700 m</div>
+        </div>
+      </div>
+
+      <h3>🔬 Application de notre méthode SmartTreeAge</h3>
+      <p>Notre méthode basée sur l'imagerie permettrait :</p>
+      <p>✅ <strong>Analyser l'écorce</strong> et la structure externe (texture, motifs, contours)<br>
+         ✅ <strong>Estimer l'âge sans endommager</strong> l'arbre (méthode non-destructive)<br>
+         ✅ <strong>Contribuer à la préservation</strong> de ce patrimoine naturel exceptionnel<br>
+         ✅ <strong>Documenter numériquement</strong> avec géoréférencement GPS</p>
+
+      <div class="maps-row">
+        <a href="https://www.google.com/maps?q=36.2864,7.9512&z=14" target="_blank" class="btn-map primary">
+          🗺 Voir Souk Ahras sur Google Maps
+        </a>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=36.2864,7.9512" target="_blank" class="btn-map secondary">
+          🧭 Itinéraire
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARBRE DE MASCARA -->
+  <div class="section-title">🌳 Cas d'étude n°2 — Mascara</div>
+
+  <div class="tree-card mascara">
+    <div class="tree-header">
+      <div class="tree-name">L'Arbre Historique d'Émir Abdelkader</div>
+      <div class="tree-latin">Symbole de la résistance algérienne</div>
+      <div class="tree-stats">
+        <div class="tree-stat">📅 <strong>~200</strong> ans (XIX<sup>e</sup>s)</div>
+        <div class="tree-stat">📍 <strong>Mascara</strong>, Nord-Ouest Algérie</div>
+        <div class="tree-stat">🏛️ <strong>Patrimoine</strong> national</div>
+      </div>
+    </div>
+    <div class="tree-body">
+      <h3>📜 Symbolique et histoire</h3>
+      <p>L'arbre associé à <strong>l'Émir Abdelkader</strong> dans la région de Mascara représente un
+         <strong>témoignage vivant</strong> de l'histoire algérienne. Symbole de la résistance contre la
+         colonisation française au XIX<sup>e</sup> siècle, cet arbre fait partie intégrante du patrimoine
+         culturel et écologique de l'Algérie. Identifié souvent comme un olivier ou un arbre local ancien.</p>
+
+      <div class="fact-grid">
+        <div class="fact-tile">
+          <div class="fact-icon">🌿</div>
+          <div class="fact-label">Espèce</div>
+          <div class="fact-value">Olivier (probable)</div>
+        </div>
+        <div class="fact-tile">
+          <div class="fact-icon">📅</div>
+          <div class="fact-label">Période</div>
+          <div class="fact-value">XIX<sup>e</sup> siècle</div>
+        </div>
+        <div class="fact-tile">
+          <div class="fact-icon">🌡️</div>
+          <div class="fact-label">Climat</div>
+          <div class="fact-value">Csa (Tell)</div>
+        </div>
+        <div class="fact-tile">
+          <div class="fact-icon">⛰️</div>
+          <div class="fact-label">Altitude</div>
+          <div class="fact-value">~400 m</div>
+        </div>
+      </div>
+
+      <h3>🔬 Apport des technologies modernes</h3>
+      <p>Notre approche permettrait :</p>
+      <p>✅ <strong>Documentation numérique</strong> précise (photos georéférencées)<br>
+         ✅ <strong>Estimation de l'âge</strong> sans intervention invasive<br>
+         ✅ <strong>Valorisation scientifique</strong> et touristique du patrimoine<br>
+         ✅ <strong>Suivi temporel</strong> de l'évolution morphologique</p>
+
+      <div class="maps-row">
+        <a href="https://www.google.com/maps?q=35.3933,0.1400&z=12" target="_blank" class="btn-map primary">
+          🗺 Voir Mascara sur Google Maps
+        </a>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=35.3933,0.1400" target="_blank" class="btn-map secondary">
+          🧭 Itinéraire
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTÉRÊT POUR NOTRE APPROCHE -->
+  <div class="context-box">
+    <h3>🎯 Intérêt de ces cas d'étude pour SmartTreeAge</h3>
+    <p>Ces exemples mettent en évidence plusieurs points clés de notre projet :</p>
+    <p>🌍 <strong>Importance du contexte réel</strong> — application directe sur des arbres existants<br>
+       🌱 <strong>Préservation environnementale</strong> — éviter toute dégradation des arbres anciens<br>
+       📊 <strong>Validation de l'approche</strong> — tester les performances du modèle sur des cas extrêmes<br>
+       🧠 <strong>Valorisation du patrimoine national</strong> par les technologies modernes</p>
+  </div>
+
+  <!-- INTÉGRATION SmartTreeAge -->
+  <div class="thesis-card">
+    <h3>📚 Intégration dans notre système SmartTreeAge</h3>
+    <p style="font-size:13px; color:#64748b; margin-bottom:12px">
+      Dans le cadre de ce projet, ces arbres sont intégrés comme :
+    </p>
+    <ul>
+      <li>📸 <strong>Cas de test réels</strong> pour le modèle de prédiction (validation empirique)</li>
+      <li>🗂️ <strong>Entrées</strong> dans la base de données MongoDB (collection <code>estimations</code>)</li>
+      <li>📊 <strong>Exemples</strong> d'évaluation des performances du pipeline IA</li>
+      <li>🌐 <strong>Démonstration</strong> dans l'interface utilisateur (dashboard + carte GPS)</li>
+      <li>🧪 <strong>Benchmarks</strong> pour évaluer la robustesse du modèle sur des espèces millénaires</li>
+    </ul>
+  </div>
+
+  <!-- CONCLUSION -->
+  <div class="context-box" style="border-color:#22c55e; background:#f0fdf4; border-left-color:#15803d">
+    <h3 style="color:#14532d">🎓 Conclusion (Mémoire Chap. 2 §2.11)</h3>
+    <p style="color:#166534">
+      L'étude d'arbres historiques tels que <strong>l'olivier millénaire de Souk Ahras</strong> ou
+      <strong>l'arbre de Mascara</strong> associé à l'Émir Abdelkader illustre parfaitement les enjeux liés
+      à l'estimation de l'âge des arbres. Ces cas renforcent la pertinence de notre approche basée sur
+      l'<strong>intelligence artificielle</strong>, qui offre une solution moderne, non invasive et adaptée
+      à la préservation du patrimoine naturel et historique.
+    </p>
+  </div>
+
+  <div style="text-align:center; margin:40px 0 20px; font-size:11px; color:#94a3b8">
+    SmartTreeAge v3.6 · Mémoire Master GADM · Édition Algérie 2025-2026<br>
+    Référence : Chapitre 2 §2.9 – §2.11
+  </div>
+
+</div>
+
+</body>
+</html>

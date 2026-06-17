@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#0d1f14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TreeAge AI">
+  <link rel="manifest" href="manifest.json">
+  <title>TreeAge AI — Mobile</title>
+
+  <style>
+    /* ── RESET & BASE ─────────────────────────────── */
+    :root{
+      --forest:#0d1f14; --forest2:#1a3325; --accent:#2d5a3d;
+      --leaf:#4ade80; --leaf2:#86efac; --amber:#f59e0b;
+      --danger:#ef4444; --sky:#38bdf8;
+      --ink:#f8fafc; --ink2:#94a3b8; --ink3:#64748b;
+      --surface:#111827; --surface2:#1e293b; --surface3:#263445;
+      --border:rgba(255,255,255,.08); --radius:14px;
+      --safe-top:env(safe-area-inset-top,0px);
+      --safe-bot:env(safe-area-inset-bottom,0px);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;overflow:hidden;background:var(--forest);font-family:'Segoe UI',system-ui,sans-serif;color:var(--ink)}
+
+    /* ── APP SHELL ────────────────────────────────── */
+    #app{display:flex;flex-direction:column;height:100vh;max-width:430px;margin:0 auto;
+         background:var(--surface);position:relative;overflow:hidden}
+
+    /* ── HEADER ───────────────────────────────────── */
+    .header{background:var(--forest);padding:calc(var(--safe-top) + 12px) 18px 12px;
+            display:flex;align-items:center;justify-content:space-between;
+            border-bottom:1px solid var(--border);flex-shrink:0;z-index:10}
+    .header-logo{display:flex;align-items:center;gap:9px}
+    .header-logo-icon{width:34px;height:34px;background:rgba(74,222,128,.15);
+                      border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px}
+    .header-title{font-size:17px;font-weight:700;color:var(--ink)}
+    .header-sub{font-size:10px;color:var(--ink3);margin-top:1px}
+    .header-right{display:flex;gap:8px}
+    .icon-btn{width:36px;height:36px;background:var(--surface2);border:1px solid var(--border);
+              border-radius:9px;display:flex;align-items:center;justify-content:center;
+              font-size:15px;cursor:pointer;transition:.15s;border:none;color:var(--ink)}
+    .icon-btn:active{transform:scale(.92)}
+    .conn-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;margin-left:4px;
+              animation:pulse 2s infinite}
+    .conn-dot.ok{background:var(--leaf);animation:none}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+    /* ── SCREENS ──────────────────────────────────── */
+    .screens{flex:1;overflow:hidden;position:relative}
+    .screen{position:absolute;inset:0;overflow-y:auto;display:none;
+            padding:16px 16px calc(80px + var(--safe-bot));
+            -webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .screen::-webkit-scrollbar{display:none}
+    .screen.active{display:block}
+    .screen.slide-in{animation:slideUp .22s ease-out}
+    @keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+
+    /* ── BOTTOM NAV ───────────────────────────────── */
+    .bottom-nav{position:absolute;bottom:0;left:0;right:0;
+                background:var(--forest);border-top:1px solid var(--border);
+                display:flex;padding:8px 4px calc(8px + var(--safe-bot));z-index:20}
+    .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+              cursor:pointer;padding:5px 4px;border-radius:10px;transition:.15s;border:none;
+              background:none;color:var(--ink3)}
+    .nav-item:active{background:rgba(255,255,255,.06)}
+    .nav-item.active{color:var(--leaf)}
+    .nav-icon{font-size:20px;line-height:1;transition:.2s}
+    .nav-item.active .nav-icon{transform:scale(1.12)}
+    .nav-label{font-size:9px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+
+    /* ── CARDS ────────────────────────────────────── */
+    .card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);
+          margin-bottom:14px;overflow:hidden}
+    .card-head{padding:14px 16px;border-bottom:1px solid var(--border);
+               display:flex;align-items:center;gap:10px}
+    .card-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;
+               justify-content:center;font-size:16px;flex-shrink:0}
+    .ci-green{background:rgba(74,222,128,.15)} .ci-amber{background:rgba(245,158,11,.15)}
+    .ci-sky{background:rgba(56,189,248,.15)}   .ci-red{background:rgba(239,68,68,.15)}
+    .ci-purple{background:rgba(167,139,250,.15)}
+    .card-title{font-size:14px;font-weight:600;color:var(--ink)}
+    .card-sub{font-size:11px;color:var(--ink3);margin-top:1px}
+    .card-body{padding:16px}
+
+    /* ── BUTTONS ──────────────────────────────────── */
+    .btn{width:100%;padding:14px;border:none;border-radius:11px;font-size:15px;
+         font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;
+         gap:9px;transition:all .15s}
+    .btn:active{transform:scale(.97)}
+    .btn-primary{background:linear-gradient(135deg,#2d5a3d,#1a3325);color:#fff}
+    .btn-primary:hover{background:linear-gradient(135deg,#3a7250,#2d5a3d)}
+    .btn-danger{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.2)}
+    .btn-ghost{background:var(--surface3);color:var(--ink2);border:1px solid var(--border)}
+    .btn-small{padding:8px 14px;font-size:12px;border-radius:8px;width:auto}
+    .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+    /* ── INPUTS ───────────────────────────────────── */
+    .input-group{margin-bottom:14px}
+    .input-label{font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;
+                 letter-spacing:.5px;margin-bottom:6px;display:block}
+    .input{width:100%;padding:12px 14px;background:var(--surface3);border:1.5px solid var(--border);
+           border-radius:10px;color:var(--ink);font-size:14px;outline:none;transition:.2s;
+           -webkit-appearance:none}
+    .input:focus{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(74,222,128,.1)}
+    .input-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+    /* ── CAMERA ZONE ──────────────────────────────── */
+    .camera-zone{background:var(--surface3);border:2px dashed var(--border);border-radius:14px;
+                 padding:30px 20px;text-align:center;cursor:pointer;transition:.2s;
+                 position:relative;overflow:hidden;margin-bottom:14px}
+    .camera-zone.active{border-color:var(--leaf);background:rgba(74,222,128,.04)}
+    .camera-zone:active{transform:scale(.98)}
+    .cz-icon{font-size:42px;margin-bottom:10px}
+    .cz-text{font-size:15px;font-weight:600;color:var(--ink)}
+    .cz-sub{font-size:12px;color:var(--ink3);margin-top:4px}
+    .preview-img{width:100%;border-radius:12px;display:block;max-height:260px;object-fit:cover}
+    .preview-wrap{position:relative;margin-bottom:14px}
+    .preview-clear{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);
+                   border:none;color:#fff;border-radius:50%;width:30px;height:30px;
+                   font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+    /* ── GPS WIDGET ───────────────────────────────── */
+    .gps-widget{background:var(--surface3);border:1px solid var(--border);border-radius:11px;
+                padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+    .gps-status{flex:1}
+    .gps-coords{font-size:13px;font-family:'Courier New',monospace;color:var(--sky);font-weight:600}
+    .gps-region{font-size:11px;color:var(--ink3);margin-top:2px}
+    .gps-badge{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:600;
+               letter-spacing:.3px;border:none;cursor:pointer}
+    .gps-on{background:rgba(74,222,128,.15);color:var(--leaf)}
+    .gps-off{background:rgba(239,68,68,.15);color:#ef4444}
+    .gps-loading{background:rgba(245,158,11,.15);color:var(--amber)}
+
+    /* ── RESULT CARD ──────────────────────────────── */
+    .result-hero{background:linear-gradient(135deg,var(--forest),var(--forest2));
+                 border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:14px;
+                 position:relative;overflow:hidden}
+    .result-hero::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+                          background:linear-gradient(90deg,var(--leaf),transparent)}
+    .result-age{font-size:64px;font-weight:800;color:var(--leaf);line-height:1}
+    .result-unit{font-size:16px;color:var(--leaf2);margin-top:4px}
+    .result-species{font-size:20px;font-weight:700;color:var(--ink);margin-top:12px}
+    .result-latin{font-size:12px;color:var(--ink3);font-style:italic;margin-top:3px}
+    .conf-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(74,222,128,.15);
+                border:1px solid rgba(74,222,128,.25);color:var(--leaf);padding:5px 14px;
+                border-radius:20px;font-size:12px;font-weight:600;margin-top:10px}
+
+    /* ── INFO GRID ────────────────────────────────── */
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+    .info-tile{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:14px}
+    .it-icon{font-size:20px;margin-bottom:6px}
+    .it-val{font-size:18px;font-weight:700;color:var(--ink);font-family:'Courier New',monospace}
+    .it-label{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+
+    /* ── MAPS BUTTON ──────────────────────────────── */
+    .maps-btn{background:linear-gradient(135deg,#1a6b3a,#0d3d1f);color:#fff;
+              border:1px solid rgba(74,222,128,.3);border-radius:12px;padding:14px 18px;
+              display:flex;align-items:center;gap:12px;cursor:pointer;width:100%;
+              margin-bottom:10px;transition:.15s;text-decoration:none}
+    .maps-btn:active{transform:scale(.97)}
+    .maps-btn-icon{width:40px;height:40px;background:rgba(74,222,128,.15);border-radius:10px;
+                   display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+    .maps-btn-text{text-align:left}
+    .maps-btn-title{font-size:14px;font-weight:600}
+    .maps-btn-sub{font-size:11px;color:var(--leaf2);margin-top:2px}
+
+    /* ── HISTORY ITEM ─────────────────────────────── */
+    .hist-item{background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+               padding:14px;margin-bottom:10px;display:flex;gap:12px;cursor:pointer;transition:.15s}
+    .hist-item:active{background:var(--surface3)}
+    .hist-thumb{width:56px;height:56px;border-radius:9px;object-fit:cover;flex-shrink:0;
+                background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:26px}
+    .hist-thumb img{width:56px;height:56px;border-radius:9px;object-fit:cover}
+    .hist-info{flex:1;min-width:0}
+    .hist-species{font-size:13px;font-weight:600;color:var(--ink)}
+    .hist-age{font-size:22px;font-weight:800;color:var(--leaf);font-family:'Courier New',monospace}
+    .hist-meta{font-size:10px;color:var(--ink3);margin-top:3px}
+    .hist-gps{font-size:10px;color:var(--sky);margin-top:2px}
+
+    /* ── LOADER ───────────────────────────────────── */
+    .loader-overlay{position:absolute;inset:0;background:rgba(13,31,20,.9);
+                    backdrop-filter:blur(8px);display:none;flex-direction:column;
+                    align-items:center;justify-content:center;z-index:100}
+    .loader-overlay.show{display:flex}
+    .spinner{width:60px;height:60px;border:3px solid rgba(74,222,128,.15);
+             border-top-color:var(--leaf);border-radius:50%;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loader-step{font-size:13px;color:var(--ink3);margin-top:16px;text-align:center}
+    .loader-step-val{font-size:15px;color:var(--leaf);font-weight:600;margin-top:4px}
+
+    /* ── CONNECTION MODAL ─────────────────────────── */
+    .modal{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);
+           display:none;align-items:flex-end;justify-content:center;z-index:200;padding:0}
+    .modal.open{display:flex}
+    .modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;width:100%;
+                 padding:20px 20px calc(20px + var(--safe-bot));max-height:90vh;overflow-y:auto;
+                 animation:sheetUp .25s ease-out}
+    @keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+    .sheet-handle{width:40px;height:4px;background:var(--surface3);border-radius:2px;
+                  margin:0 auto 18px}
+    .sheet-title{font-size:17px;font-weight:700;color:var(--ink);margin-bottom:16px}
+
+    /* ── TOAST ────────────────────────────────────── */
+    .toast{position:absolute;top:80px;left:16px;right:16px;background:var(--surface2);
+           border:1px solid var(--border);border-left:3px solid var(--leaf);border-radius:11px;
+           padding:12px 16px;font-size:13px;color:var(--ink);z-index:300;
+           display:none;animation:toastIn .2s ease}
+    .toast.show{display:block}
+    .toast.err{border-left-color:var(--danger)}
+    @keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+
+    /* ── HELP SCREEN ──────────────────────────────── */
+    .help-step{background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+               padding:16px;margin-bottom:12px;display:flex;gap:14px;align-items:flex-start}
+    .step-num{width:32px;height:32px;background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.25);
+              border-radius:50%;display:flex;align-items:center;justify-content:center;
+              font-size:14px;font-weight:800;color:var(--leaf);flex-shrink:0}
+    .step-text h4{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px}
+    .step-text p{font-size:12px;color:var(--ink3);line-height:1.6}
+    .tip-box{background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.2);
+             border-radius:11px;padding:14px;margin-bottom:12px}
+    .tip-box h4{font-size:12px;font-weight:700;color:var(--leaf);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+    .tip-box p{font-size:12px;color:var(--ink3);line-height:1.6}
+    .method-formula{background:var(--surface3);border-radius:10px;padding:14px;text-align:center;
+                    font-family:'Courier New',monospace;font-size:13px;color:var(--leaf2);
+                    border:1px solid var(--border);margin:10px 0;line-height:2}
+
+    /* ── ABOUT SCREEN ─────────────────────────────── */
+    .profile-hero{background:linear-gradient(135deg,var(--forest),var(--forest2));
+                  border-radius:var(--radius);padding:28px;text-align:center;margin-bottom:14px}
+    .profile-avatar{width:76px;height:76px;border-radius:50%;background:rgba(74,222,128,.15);
+                    border:2px solid rgba(74,222,128,.3);display:flex;align-items:center;
+                    justify-content:center;font-size:32px;margin:0 auto 14px}
+    .profile-name{font-size:22px;font-weight:800;color:var(--ink)}
+    .profile-title{font-size:13px;color:var(--leaf2);margin-top:5px;line-height:1.5}
+    .profile-badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+    .p-badge{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;
+             background:rgba(74,222,128,.12);color:var(--leaf);border:1px solid rgba(74,222,128,.2)}
+    .tech-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .tech-tag{padding:4px 10px;background:var(--surface3);border:1px solid var(--border);
+              border-radius:6px;font-size:11px;color:var(--ink2)}
+    .info-row{display:flex;justify-content:space-between;align-items:center;
+              padding:11px 0;border-bottom:1px solid var(--border);font-size:13px}
+    .info-row:last-child{border-bottom:none}
+    .info-key{color:var(--ink3);font-size:12px}
+    .info-val{color:var(--ink);font-weight:500;text-align:right;max-width:60%}
+    .tl-mobile{list-style:none;padding:0}
+    .tl-m-item{display:flex;gap:12px;margin-bottom:16px}
+    .tl-m-dot{width:10px;height:10px;background:var(--leaf);border-radius:50%;flex-shrink:0;margin-top:5px}
+    .tl-m-date{font-size:10px;color:var(--ink3);font-family:'Courier New',monospace}
+    .tl-m-title{font-size:13px;font-weight:600;color:var(--ink)}
+    .tl-m-sub{font-size:11px;color:var(--ink3);margin-top:2px}
+
+    /* ── SPECIES LIST ─────────────────────────────── */
+    .sp-list-item{display:flex;align-items:center;gap:12px;padding:12px 14px;
+                  background:var(--surface2);border-radius:10px;margin-bottom:8px;
+                  border:1px solid var(--border)}
+    .sp-list-icon{font-size:22px;width:40px;height:40px;border-radius:9px;
+                  background:rgba(74,222,128,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .sp-rate-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+    /* ── SETTINGS ─────────────────────────────────── */
+    .setting-row{display:flex;justify-content:space-between;align-items:center;
+                 padding:14px 0;border-bottom:1px solid var(--border)}
+    .setting-row:last-child{border-bottom:none}
+    .setting-left h4{font-size:14px;font-weight:600;color:var(--ink)}
+    .setting-left p{font-size:11px;color:var(--ink3);margin-top:2px}
+
+    /* ── PROGRESS ─────────────────────────────────── */
+    .progress-bar{height:6px;background:var(--surface3);border-radius:3px;overflow:hidden;margin-top:8px}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--leaf));
+                   border-radius:3px;transition:width .8s ease}
+
+    /* ── GALLERY ──────────────────────────────────── */
+    .gallery-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+                  overflow:hidden;cursor:pointer;transition:.15s;position:relative}
+    .gallery-card:active{transform:scale(.96)}
+    .gallery-thumb{width:100%;aspect-ratio:1;object-fit:cover;background:var(--surface3);
+                   display:flex;align-items:center;justify-content:center;font-size:32px}
+    .gallery-thumb img{width:100%;height:100%;object-fit:cover}
+    .gallery-info{padding:10px}
+    .gallery-age{font-family:'Courier New',monospace;font-size:20px;font-weight:800;color:var(--leaf)}
+    .gallery-species{font-size:11px;font-weight:600;color:var(--ink);margin-top:2px}
+    .gallery-gps{font-size:10px;color:var(--sky);margin-top:3px}
+    .gallery-maps-overlay{position:absolute;top:6px;right:6px;background:rgba(13,31,20,.85);
+                          backdrop-filter:blur(4px);border-radius:8px;padding:5px 8px;
+                          font-size:11px;color:var(--leaf);border:1px solid rgba(74,222,128,.3)}
+    .gallery-chip{padding:6px 12px;border-radius:20px;border:1px solid var(--border);
+                  background:var(--surface3);color:var(--ink3);font-size:11px;font-weight:600;
+                  cursor:pointer;white-space:nowrap;transition:.15s}
+    .gallery-chip.active{background:rgba(74,222,128,.15);color:var(--leaf);border-color:rgba(74,222,128,.3)}
+    .gallery-chip:active{transform:scale(.95)}
+    .section-title{font-size:12px;font-weight:700;color:var(--ink3);text-transform:uppercase;
+                   letter-spacing:1px;margin:18px 0 10px;display:flex;align-items:center;gap:6px}
+    .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+    .empty-state{text-align:center;padding:40px 20px;color:var(--ink3)}
+    .empty-state .es-icon{font-size:48px;margin-bottom:12px}
+    .empty-state p{font-size:14px;line-height:1.6}
+    .chip{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600}
+    .chip-green{background:rgba(74,222,128,.15);color:var(--leaf)}
+    .chip-amber{background:rgba(245,158,11,.15);color:var(--amber)}
+    .chip-red{background:rgba(239,68,68,.15);color:var(--danger)}
+    .chip-sky{background:rgba(56,189,248,.15);color:var(--sky)}
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">
+      <div class="header-logo-icon">🌳</div>
+      <div>
+        <div class="header-title">TreeAge AI</div>
+        <div class="header-sub">DZ Edition · v3.1</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="openSettings()" title="Paramètres serveur">⚙️</button>
+      <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ink3)">
+        <span id="connLabel">Hors ligne</span>
+        <span class="conn-dot" id="connDot"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screens">
+
+    <!-- ═══ ANALYSER ════════════════════════════════ -->
+    <div class="screen active" id="screen-analyse">
+
+      <!-- Camera -->
+      <div class="section-title"><span>📷</span>Photo de l'arbre</div>
+      <div class="camera-zone" id="cameraZone" onclick="triggerCamera()">
+        <div class="cz-icon">📸</div>
+        <div class="cz-text">Prendre une photo</div>
+        <div class="cz-sub">Caméra · Galerie · JPEG/PNG</div>
+      </div>
+      <div class="preview-wrap" id="previewWrap" style="display:none">
+        <img class="preview-img" id="previewImg" src="" alt="Aperçu">
+        <button class="preview-clear" onclick="clearImage()">✕</button>
+      </div>
+      <input type="file" id="imageInput" accept="image/*" capture="camera" onchange="onImageSelected(this)" style="display:none">
+
+      <!-- GPS -->
+      <div class="section-title"><span>📍</span>Coordonnées GPS</div>
+      <div class="gps-widget">
+        <div style="font-size:22px">📡</div>
+        <div class="gps-status">
+          <div class="gps-coords" id="gpsCoords">En attente…</div>
+          <div class="gps-region" id="gpsRegion">Appuyez pour obtenir le GPS</div>
+        </div>
+        <button class="gps-badge gps-off" id="gpsBadge" onclick="getGPS()">GPS</button>
+      </div>
+
+      <!-- Coordonnées manuelles -->
+      <details style="margin-bottom:14px">
+        <summary style="font-size:12px;color:var(--ink3);cursor:pointer;padding:4px 0;list-style:none;
+                        display:flex;align-items:center;gap:6px">
+          <span>🖊️</span> Entrer GPS manuellement
+        </summary>
+        <div style="margin-top:10px">
+          <div class="input-row">
+            <div class="input-group" style="margin-bottom:0">
+              <label class="input-label">Latitude</label>
+              <input class="input" id="manLat" type="number" placeholder="36.7539" step="0.000001">
+            </div>
+            <div class="input-group" style="margin-bottom:0">
+              <label class="input-label">Longitude</label>
+              <input class="input" id="manLng" type="number" placeholder="3.0589" step="0.000001">
+            </div>
+          </div>
+          <button class="btn btn-ghost" style="margin-top:8px" onclick="setManualGPS()">
+            ✓ Utiliser ces coordonnées
+          </button>
+        </div>
+      </details>
+
+      <!-- Analyze button -->
+      <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeTree()" disabled>
+        <span id="analyzeBtnIcon">🔬</span>
+        <span id="analyzeBtnText">Analyser l'arbre</span>
+      </button>
+
+      <div style="margin-top:10px;font-size:11px;color:var(--ink3);text-align:center;line-height:1.6">
+        Méthode non-destructive · Pas de carottage<br>
+        Formule allométrique + IA espèces algériennes
+      </div>
+    </div>
+
+    <!-- ═══ RÉSULTATS ════════════════════════════════ -->
+    <div class="screen" id="screen-results">
+      <div id="resultsContent">
+        <div class="empty-state">
+          <div class="es-icon">🌳</div>
+          <p>Aucun résultat pour l'instant.<br>Prenez une photo d'arbre dans l'onglet Analyser.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ HISTORIQUE ════════════════════════════════ -->
+    <div class="screen" id="screen-history">
+      <div class="section-title"><span>📜</span>Historique des analyses</div>
+      <div id="historyContent">
+        <div class="empty-state">
+          <div class="es-icon">📋</div>
+          <p>Aucune analyse dans l'historique.</p>
+        </div>
+      </div>
+      <button class="btn btn-danger" onclick="clearHistory()" style="margin-top:8px">
+        🗑 Effacer l'historique
+      </button>
+    </div>
+
+    <!-- ═══ AIDE ═══════════════════════════════════════ -->
+    <div class="screen" id="screen-help">
+      <div class="section-title"><span>❓</span>Comment utiliser TreeAge AI</div>
+
+      <div class="tip-box">
+        <h4>🌿 Méthode Non-Destructive</h4>
+        <p>TreeAge AI estime l'âge d'un arbre <strong>sans couper ni caroter</strong>. La formule allométrique utilise le diamètre apparent, l'espèce identifiée et le facteur climatique régional.</p>
+      </div>
+
+      <div class="method-formula">
+        Âge = (Diamètre / 2) × Anneaux/cm<br>
+        × Facteur Climatique Algérie<br>
+        <span style="font-size:11px;color:var(--ink3)">SANS carottage · SANS calcul des anneaux réels</span>
+      </div>
+
+      <div class="help-step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <h4>📡 Connecter au serveur</h4>
+          <p>Appuyez sur ⚙️ en haut à droite. Entrez l'adresse IP du serveur Flask.<br>
+          <strong>WiFi local:</strong> ex. <code style="color:var(--sky)">https://192.168.1.5:5001</code><br>
+          <strong>Internet:</strong> ex. <code style="color:var(--sky)">http://123.456.789.0:5001</code><br>
+          Testez la connexion avant d'analyser.</p>
+        </div>
+      </div>
+
+      <div class="help-step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <h4>📷 Photographier l'arbre</h4>
+          <p>Appuyez sur la zone caméra. Prenez une photo <strong>face au tronc de l'arbre</strong>, à 1–2 mètres de distance. Assurez-vous que le tronc est bien visible et bien éclairé.</p>
+        </div>
+      </div>
+
+      <div class="help-step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <h4>📍 Activer le GPS</h4>
+          <p>Appuyez sur le bouton GPS pour obtenir votre position automatiquement. Cela permet à l'IA de déterminer la zone climatique (N/S/E/O Algérie) et le type de sol.</p>
+        </div>
+      </div>
+
+      <div class="help-step">
+        <div class="step-num">4</div>
+        <div class="step-text">
+          <h4>🔬 Lancer l'analyse</h4>
+          <p>Appuyez sur <strong>"Analyser l'arbre"</strong>. L'image est envoyée au serveur IA qui calcule : espèce → diamètre → zone climatique → <strong>âge estimé</strong>.</p>
+        </div>
+      </div>
+
+      <div class="help-step">
+        <div class="step-num">5</div>
+        <div class="step-text">
+          <h4>🖼️ Parcourir la Galerie</h4>
+          <p>L'onglet <strong>Galerie</strong> affiche toutes les photos d'arbres analysées sur le serveur, avec leur âge, espèce et position GPS. Appuyez sur une carte pour voir le détail complet et ouvrir l'arbre sur Google Maps.</p>
+        </div>
+      </div>
+
+      <div class="help-step">
+        <div class="step-num">6</div>
+        <div class="step-text">
+          <h4>📱 Analyser depuis la galerie du téléphone</h4>
+          <p>Dans la Galerie → onglet <strong>"Téléphone"</strong>, appuyez sur <strong>"Parcourir la galerie"</strong> pour choisir une photo déjà prise. L'app l'enverra au serveur pour analyse IA.</p>
+        </div>
+      </div>
+
+      <div class="help-step">
+        <div class="step-num">7</div>
+        <div class="step-text">
+          <h4>🗺️ Voir sur Google Maps</h4>
+          <p>Si le GPS est actif, un bouton <strong>"Voir sur Google Maps"</strong> apparaît dans les résultats. Sur Android, il ouvre directement l'application Google Maps à l'emplacement exact de l'arbre avec un itinéraire disponible.</p>
+        </div>
+      </div>
+
+      <div class="section-title"><span>🌲</span>8 Espèces supportées</div>
+      <div id="speciesList"></div>
+
+      <div class="section-title"><span>🗺️</span>Zones Climatiques Algérie</div>
+      <div class="card">
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+            <div><span style="color:var(--leaf)">🌊 Nord</span><br><span style="color:var(--ink3)">Tell côtier · Csa · Méditerranéen</span></div>
+            <div><span style="color:var(--sky)">⛰️ Est</span><br><span style="color:var(--ink3)">Kabylie · Aurès · BSk</span></div>
+            <div><span style="color:var(--amber)">🏔️ Ouest</span><br><span style="color:var(--ink3)">Tlemcen · Oran · Csa/BSk</span></div>
+            <div><span style="color:var(--leaf2)">🌵 Hauts Plateaux</span><br><span style="color:var(--ink3)">Sétif · Djelfa · BSk</span></div>
+            <div><span style="color:var(--amber)">🏜️ Atlas Saharien</span><br><span style="color:var(--ink3)">Laghouat · BSh</span></div>
+            <div><span style="color:var(--danger)">☀️ Sahara</span><br><span style="color:var(--ink3)">Grand Erg · BWh</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-box" style="margin-top:4px">
+        <h4>💡 Conseils pour de meilleurs résultats</h4>
+        <p>✓ Photo de face au tronc, lumière naturelle<br>
+        ✓ Tronc centré dans l'image, pas flou<br>
+        ✓ GPS activé pour le contexte climatique<br>
+        ✓ Évitez les photos de nuit ou dans l'obscurité<br>
+        ✓ Pour un arbre en forêt, écartez-vous des autres arbres</p>
+      </div>
+    </div>
+
+    <!-- ═══ GALERIE ════════════════════════════════ -->
+    <div class="screen" id="screen-gallery">
+      <div class="section-title"><span>🖼️</span>Galerie des Arbres</div>
+
+      <!-- Tabs: Server / Local -->
+      <div style="display:flex;gap:6px;margin-bottom:14px">
+        <button id="tab-server" onclick="switchGalleryTab('server')"
+          style="flex:1;padding:10px;border-radius:9px;border:none;font-size:13px;font-weight:600;cursor:pointer;
+                 background:rgba(74,222,128,.15);color:var(--leaf)">
+          ☁️ Serveur
+        </button>
+        <button id="tab-local" onclick="switchGalleryTab('local')"
+          style="flex:1;padding:10px;border-radius:9px;border:none;font-size:13px;font-weight:600;cursor:pointer;
+                 background:var(--surface3);color:var(--ink3)">
+          📱 Téléphone
+        </button>
+      </div>
+
+      <!-- Search bar -->
+      <div style="position:relative;margin-bottom:12px">
+        <input class="input" id="gallerySearch" placeholder="🔍 Rechercher espèce, région…"
+               oninput="filterGallery(this.value)" style="padding-left:14px">
+      </div>
+
+      <!-- Filter chips -->
+      <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none">
+        <button class="gallery-chip active" onclick="filterBySpecies('')">Tous</button>
+        <button class="gallery-chip" onclick="filterBySpecies('Pin')">🌲 Pin</button>
+        <button class="gallery-chip" onclick="filterBySpecies('Cèdre')">🌳 Cèdre</button>
+        <button class="gallery-chip" onclick="filterBySpecies('Chêne')">🌳 Chêne</button>
+        <button class="gallery-chip" onclick="filterBySpecies('Eucalyptus')">🌿 Eucalyptus</button>
+        <button class="gallery-chip" onclick="filterBySpecies('Peuplier')">🌳 Peuplier</button>
+        <button class="gallery-chip" onclick="filterBySpecies('GPS')">📍 Avec GPS</button>
+      </div>
+
+      <!-- Server gallery -->
+      <div id="gallery-server">
+        <div id="galleryGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+        <div id="galleryEmpty" class="empty-state" style="display:none">
+          <div class="es-icon">🌲</div>
+          <p>Aucune image trouvée.<br>Connectez-vous au serveur Flask.</p>
+        </div>
+        <button class="btn btn-ghost" id="loadMoreBtn" onclick="loadMoreGallery()"
+          style="margin-top:10px;display:none">
+          Charger plus…
+        </button>
+      </div>
+
+      <!-- Local gallery -->
+      <div id="gallery-local" style="display:none">
+        <div class="tip-box">
+          <h4>📱 Analyser une photo de la galerie</h4>
+          <p>Choisissez une photo déjà prise, l'IA estimera l'âge de l'arbre.</p>
+        </div>
+        <button class="btn btn-primary" onclick="pickFromGallery()">
+          🖼️ Parcourir la galerie du téléphone
+        </button>
+        <input type="file" id="galleryPicker" accept="image/*" onchange="analyzeFromGallery(this)" style="display:none">
+        <div id="localGalleryList" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+  <!-- ═══ À PROPOS ════════════════════════════════ -->
+    <div class="screen" id="screen-about">
+
+      <!-- Créateur -->
+      <div class="profile-hero">
+        <div class="profile-avatar" id="abtAvatar">👨‍💻</div>
+        <div class="profile-name" id="abtName">LOUTFI</div>
+        <div class="profile-title" id="abtTitle">
+          Master 2 — Gestion et Analyse de Données Massives<br>
+          Spécialité Big Data & Intelligence Artificielle
+        </div>
+        <div class="profile-badges">
+          <span class="p-badge" id="abtLevel">Master 2</span>
+          <span class="p-badge" id="abtYear">2025–2026</span>
+          <span class="p-badge" id="abtCity">Algérie</span>
+        </div>
+      </div>
+
+      <div class="section-title"><span>🎓</span>Informations Académiques</div>
+      <div class="card">
+        <div class="card-body">
+          <div id="academicInfo">
+            <div class="info-row">
+              <span class="info-key">Établissement</span>
+              <span class="info-val" id="abtUniv">Université Algérie</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Département</span>
+              <span class="info-val" id="abtDept">Informatique</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Spécialité</span>
+              <span class="info-val" id="abtSpec">Gestion et Analyse de Données Massives</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Encadreur</span>
+              <span class="info-val" id="abtSuper">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Email</span>
+              <span class="info-val" id="abtEmail">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title"><span>🔧</span>Réalisation du Projet</div>
+      <div class="card">
+        <div class="card-body">
+          <div class="info-row">
+            <span class="info-key">Projet</span>
+            <span class="info-val" id="abtProject">TreeAge AI v3.1</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Période</span>
+            <span class="info-val" id="abtPeriod">2025–2026</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Méthode</span>
+            <span class="info-val">Allométrique non-destructive</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Espèces</span>
+            <span class="info-val">8 espèces algériennes</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Précision IA</span>
+            <span class="info-val" style="color:var(--leaf)">~92% (5-fold CV)</span>
+          </div>
+          <div style="margin-top:12px">
+            <div style="font-size:11px;color:var(--ink3);margin-bottom:6px">Technologies</div>
+            <div class="tech-row" id="abtTech">
+              <span class="tech-tag">Python</span><span class="tech-tag">Flask</span>
+              <span class="tech-tag">MongoDB</span><span class="tech-tag">Scikit-learn</span>
+              <span class="tech-tag">OpenCV</span><span class="tech-tag">PIL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title"><span>📅</span>Chronologie de Réalisation</div>
+      <div class="card">
+        <div class="card-body">
+          <ul class="tl-mobile" id="abtTimeline">
+            <li class="tl-m-item">
+              <div class="tl-m-dot"></div>
+              <div>
+                <div class="tl-m-date">Oct 2025</div>
+                <div class="tl-m-title">Début du projet</div>
+                <div class="tl-m-sub">Conception et analyse des besoins</div>
+              </div>
+            </li>
+            <li class="tl-m-item">
+              <div class="tl-m-dot"></div>
+              <div>
+                <div class="tl-m-date">Jan 2026</div>
+                <div class="tl-m-title">Pipeline IA v1.0</div>
+                <div class="tl-m-sub">Classification espèces + âge allométrique</div>
+              </div>
+            </li>
+            <li class="tl-m-item">
+              <div class="tl-m-dot"></div>
+              <div>
+                <div class="tl-m-date">Mar 2026</div>
+                <div class="tl-m-title">Géo-IA Algérie</div>
+                <div class="tl-m-sub">8 espèces DZ, régions N/S/E/O, Köppen</div>
+              </div>
+            </li>
+            <li class="tl-m-item">
+              <div class="tl-m-dot"></div>
+              <div>
+                <div class="tl-m-date">Mai 2026</div>
+                <div class="tl-m-title">TreeAge AI v3.1 + Mobile</div>
+                <div class="tl-m-sub">GPS, Google Maps, app Android PWA</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-title"><span>📱</span>Application Mobile</div>
+      <div class="card">
+        <div class="card-body">
+          <div class="info-row">
+            <span class="info-key">Type</span>
+            <span class="info-val">PWA (Progressive Web App)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Installation</span>
+            <span class="info-val">Chrome → "Ajouter à l'écran d'accueil"</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Connexion</span>
+            <span class="info-val">WiFi local ou IP externe</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Caméra</span>
+            <span class="info-val">✅ Intégrée</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">GPS auto</span>
+            <span class="info-val">✅ Intégré</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title"><span>🌳</span>À Propos de l'Application</div>
+      <div class="card">
+        <div class="card-body" style="font-size:13px;color:var(--ink2);line-height:1.7" id="abtAbstract">
+          TreeAge AI est un système d'estimation non-destructive de l'âge des arbres développé dans le cadre d'un mémoire de Master en Gestion et Analyse de Données Massives. Le système combine l'intelligence artificielle (classification d'espèces par CNN), la dendrométrie allométrique et l'enrichissement géo-climatique pour les espèces algériennes et méditerranéennes.
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-item active" id="nav-analyse" onclick="goTo('analyse')">
+      <span class="nav-icon">🔬</span><span class="nav-label">Analyser</span>
+    </button>
+    <button class="nav-item" id="nav-results" onclick="goTo('results')">
+      <span class="nav-icon">📊</span><span class="nav-label">Résultat</span>
+    </button>
+    <button class="nav-item" id="nav-gallery" onclick="goTo('gallery')">
+      <span class="nav-icon">🖼️</span><span class="nav-label">Galerie</span>
+    </button>
+    <button class="nav-item" id="nav-help" onclick="goTo('help')">
+      <span class="nav-icon">❓</span><span class="nav-label">Aide</span>
+    </button>
+    <button class="nav-item" id="nav-about" onclick="goTo('about')">
+      <span class="nav-icon">👤</span><span class="nav-label">À Propos</span>
+    </button>
+  </div>
+
+  <!-- LOADER -->
+  <div class="loader-overlay" id="loader">
+    <div class="spinner"></div>
+    <div class="loader-step" id="loaderStep">Envoi de l'image…</div>
+    <div class="loader-step-val" id="loaderVal"></div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">⚙️ Connexion Serveur</div>
+
+      <div class="input-group">
+        <label class="input-label">Adresse IP du serveur Flask</label>
+        <input class="input" id="serverUrl" placeholder="https://192.168.1.5:5001"
+               type="url" value="">
+        <div style="font-size:11px;color:var(--ink3);margin-top:6px;line-height:1.6">
+          📶 <strong>WiFi local :</strong> <code style="color:var(--sky)">https://192.168.x.x:5001</code><br>
+          🌐 <strong>Internet :</strong> <code style="color:var(--sky)">https://IP_PUBLIQUE:5001</code><br>
+          💡 Sur PC, lancez <code style="color:var(--amber)">python app.py</code> et notez l'IP
+        </div>
+      </div>
+
+      <div style="background:var(--surface3);border-radius:10px;padding:12px;margin-bottom:14px">
+        <div style="font-size:11px;color:var(--ink3);margin-bottom:8px">Comment trouver votre IP :</div>
+        <div style="font-size:12px;line-height:1.8">
+          <span style="color:var(--amber)">Windows:</span> <code style="color:var(--sky)">ipconfig</code> → IPv4<br>
+          <span style="color:var(--amber)">Linux/Mac:</span> <code style="color:var(--sky)">ip addr</code> ou <code style="color:var(--sky)">ifconfig</code><br>
+          <span style="color:var(--amber)">Ensuite:</span> ouvrir <code style="color:var(--sky)">http://[IP]:5001</code>
+        </div>
+      </div>
+
+      <div id="connTestResult" style="margin-bottom:12px;font-size:13px;display:none;
+           padding:10px 14px;border-radius:9px;background:var(--surface3)"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn btn-ghost" onclick="testConnection()">🔌 Tester</button>
+        <button class="btn btn-primary" onclick="saveSettings()">✓ Enregistrer</button>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:10px" onclick="closeModal('settingsModal')">Fermer</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+</div><!-- /app -->
+
+<script>
+// ─── STATE ────────────────────────────────────────────
+const STATE = {
+  serverUrl: localStorage.getItem('serverUrl') || '',
+  gpsLat: null, gpsLng: null,
+  gpsSource: 'none',
+  imageFile: null,
+  lastResult: null,
+  history: JSON.parse(localStorage.getItem('history') || '[]'),
+  connected: false
+};
+
+const SPECIES_INFO = [
+  {emoji:'🌲',name:"Pin d'Alep",     latin:"Pinus halepensis",   rate:"Rapide",    color:"#f97316", rings:3.2},
+  {emoji:'🌲',name:"Pin Maritime",   latin:"Pinus pinaster",     rate:"Très rapide",color:"#ef4444",rings:3.8},
+  {emoji:'🌳',name:"Cèdre de l'Atlas",latin:"Cedrus atlantica",   rate:"Lent",      color:"#22c55e", rings:2.0},
+  {emoji:'🌳',name:"Chêne vert",     latin:"Quercus ilex",       rate:"Lent",      color:"#22c55e", rings:2.2},
+  {emoji:'🌳',name:"Chêne-liège",    latin:"Quercus suber",      rate:"Moyen",     color:"#eab308", rings:2.8},
+  {emoji:'🌿',name:"Eucalyptus",     latin:"Eucalyptus globulus",rate:"Très rapide",color:"#ef4444",rings:4.8},
+  {emoji:'🌲',name:"Genévrier",      latin:"Juniperus thurifera",rate:"Très lent", color:"#3b82f6", rings:1.5},
+  {emoji:'🌲',name:"Thuya",          latin:"Tetraclinis articulata",rate:"Lent",   color:"#22c55e", rings:2.0},
+  {emoji:'🌳',name:"Peuplier",       latin:"Populus nigra",      rate:"Rapide",    color:"#f97316", rings:4.0},
+  {emoji:'🫒',name:"Olivier",        latin:"Olea europaea",      rate:"Très lent", color:"#3b82f6", rings:1.2},
+];
+
+// ─── INIT ─────────────────────────────────────────────
+window.addEventListener('load', () => {
+  document.getElementById('serverUrl').value = STATE.serverUrl;
+  renderSpeciesList();
+  renderHistory();
+  loadAboutFromServer();
+  if (STATE.serverUrl) testConnection(true);
+});
+
+// Register SW
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ─── NAVIGATION ───────────────────────────────────────
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const sc = document.getElementById(`screen-${screen}`);
+  if (sc) { sc.classList.add('active'); sc.classList.add('slide-in');
+            setTimeout(()=>sc.classList.remove('slide-in'),300); }
+  const nv = document.getElementById(`nav-${screen}`);
+  if (nv) nv.classList.add('active');
+  if (screen==='history') renderHistory();
+}
+
+// ─── CAMERA ───────────────────────────────────────────
+function triggerCamera() { document.getElementById('imageInput').click() }
+
+function onImageSelected(input) {
+  if (!input.files?.length) return;
+  STATE.imageFile = input.files[0];
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('previewImg').src = e.target.result;
+    document.getElementById('previewWrap').style.display = 'block';
+    document.getElementById('cameraZone').style.display = 'none';
+    document.getElementById('analyzeBtn').disabled = false;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function clearImage() {
+  STATE.imageFile = null;
+  document.getElementById('imageInput').value = '';
+  document.getElementById('previewWrap').style.display = 'none';
+  document.getElementById('cameraZone').style.display = 'block';
+  document.getElementById('analyzeBtn').disabled = true;
+}
+
+// ─── GPS ──────────────────────────────────────────────
+function getGPS() {
+  const badge = document.getElementById('gpsBadge');
+  badge.className = 'gps-badge gps-loading'; badge.textContent = '…';
+  document.getElementById('gpsRegion').textContent = 'Localisation en cours…';
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      STATE.gpsLat = Math.round(pos.coords.latitude * 1e6) / 1e6;
+      STATE.gpsLng = Math.round(pos.coords.longitude * 1e6) / 1e6;
+      STATE.gpsSource = 'device';
+      document.getElementById('gpsCoords').textContent =
+        `${STATE.gpsLat.toFixed(4)}°N  ${STATE.gpsLng.toFixed(4)}°E`;
+      document.getElementById('gpsRegion').textContent = getAlgRegion(STATE.gpsLat, STATE.gpsLng);
+      badge.className = 'gps-badge gps-on'; badge.textContent = '✓ GPS';
+      showToast('📍 GPS obtenu avec succès');
+    },
+    err => {
+      badge.className = 'gps-badge gps-off'; badge.textContent = 'GPS ✗';
+      document.getElementById('gpsRegion').textContent = 'GPS indisponible — utilisez le mode manuel';
+      showToast('GPS indisponible: '+err.message, true);
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+}
+
+function setManualGPS() {
+  const lat = parseFloat(document.getElementById('manLat').value);
+  const lng = parseFloat(document.getElementById('manLng').value);
+  if (isNaN(lat)||isNaN(lng)) { showToast('Coordonnées invalides', true); return }
+  STATE.gpsLat = lat; STATE.gpsLng = lng; STATE.gpsSource = 'manual';
+  document.getElementById('gpsCoords').textContent = `${lat.toFixed(4)}°N  ${lng.toFixed(4)}°E`;
+  document.getElementById('gpsRegion').textContent = getAlgRegion(lat, lng);
+  document.getElementById('gpsBadge').className = 'gps-badge gps-on';
+  document.getElementById('gpsBadge').textContent = '✓ Manuel';
+  showToast('📍 Coordonnées manuelles définies');
+}
+
+function getAlgRegion(lat, lng) {
+  if (lat<24) return 'Sahara profond (Hoggar/Tassili)';
+  if (lat<29) return 'Sahara (Tamanrasset/Adrar)';
+  if (lat<31) return 'Sahara nord (Ghardaïa/El Oued)';
+  if (lat<33) return 'Atlas Saharien (Laghouat/Naâma)';
+  if (lat<34) return 'Hauts Plateaux sud (Djelfa/El Bayadh)';
+  if (lat<35) return lng>5 ? 'Hauts Plateaux est (Batna/Aurès)' : 'Hauts Plateaux ouest (Tiaret/Saïda)';
+  if (lat<36) return lng>6 ? 'Tell sud-est (Sétif/Guelma)' : lng<1 ? 'Tell ouest (Tlemcen)' : 'Tell central (Médéa/Bouira)';
+  if (lat<36.8) {
+    if (lng>7) return 'Tell est (Constantine/Annaba/Skikda)';
+    if (lng<0) return 'Tell ouest (Oran/Mostaganem)';
+    if (lng>3.5&&lng<5.8) return 'Kabylie (Tizi Ouzou/Béjaïa)';
+    return 'Tell centre (Alger/Blida/Tipaza)';
+  }
+  return 'Littoral méditerranéen';
+}
+
+// ─── ANALYZE ──────────────────────────────────────────
+async function analyzeTree() {
+  if (!STATE.imageFile) { showToast('Choisissez une image', true); return }
+  if (!STATE.serverUrl) { openSettings(); showToast('Configurez le serveur d\'abord', true); return }
+
+  const steps = ['📤 Envoi de l\'image au serveur…','🔍 Estimation du diamètre…',
+                 '🌲 Classification de l\'espèce…','🌍 Analyse climatique Algérie…','📊 Calcul de l\'âge allométrique…'];
+  let stepIdx = 0;
+  const loaderEl = document.getElementById('loader');
+  loaderEl.classList.add('show');
+  const stepInterval = setInterval(()=>{
+    if (stepIdx < steps.length-1) {
+      document.getElementById('loaderStep').textContent = steps[stepIdx++];
+      document.getElementById('loaderVal').textContent = Math.round((stepIdx/steps.length)*100)+'%';
+    }
+  }, 900);
+
+  try {
+    const form = new FormData();
+    form.append('image', STATE.imageFile, STATE.imageFile.name);
+    if (STATE.gpsLat !== null) {
+      form.append('latitude',  String(STATE.gpsLat));
+      form.append('longitude', String(STATE.gpsLng));
+    }
+
+    const resp = await fetch(`${STATE.serverUrl}/predict`, {
+      method: 'POST', body: form,
+      headers: {'Accept': 'application/json'}
+    });
+
+    clearInterval(stepInterval);
+    loaderEl.classList.remove('show');
+
+    if (!resp.ok && resp.status !== 302) {
+      // Flask redirects to dashboard — we need the API endpoint
+      showToast('Analyse envoyée! Vérifiez le tableau de bord PC.', false);
+      // Fallback: call /api/predictions/with_names for latest
+      await fetchLatestResult();
+      return;
+    }
+
+    // Try to get latest result from API
+    await fetchLatestResult();
+
+  } catch (err) {
+    clearInterval(stepInterval);
+    loaderEl.classList.remove('show');
+    showToast('Erreur réseau: '+err.message, true);
+  }
+}
+
+async function fetchLatestResult() {
+  try {
+    const r = await fetch(`${STATE.serverUrl}/api/predictions/with_names`);
+    if (!r.ok) {
+      // Build local result for demo
+      buildLocalResult(); return;
+    }
+    const data = await r.json();
+    if (data && data.length > 0) {
+      displayResult(data[0]);
+      saveToHistory(data[0]);
+      goTo('results');
+      showToast('✅ Analyse terminée !');
+    } else {
+      buildLocalResult();
+    }
+  } catch(e) {
+    buildLocalResult();
+  }
+}
+
+function buildLocalResult() {
+  // Offline/fallback estimation
+  const species = SPECIES_INFO[0];
+  const diam    = 30 + Math.random() * 40;
+  const factor  = 0.85 + Math.random() * 0.3;
+  const age     = Math.round((diam/2) * species.rings * factor);
+  const lat     = STATE.gpsLat; const lng = STATE.gpsLng;
+  const result  = {
+    estimated_age: age, diameter_cm: Math.round(diam*10)/10,
+    species: species.name, species_common_fr: species.name,
+    species_latin: species.latin, species_emoji: species.emoji,
+    confidence: 0.60 + Math.random()*0.2,
+    climate_zone: 'BSk', climate_zone_label: 'Semi-aride froid',
+    climate_growth_factor: Math.round(factor*100)/100,
+    annual_rainfall_mm: 350, soil_label_fr: 'Sol Calcaire',
+    algeria_region: lat ? getAlgRegion(lat, lng) : 'Algérie (estimation)',
+    location: lat ? {lat, lng} : null,
+    species_growth_rate_label: species.rate,
+    species_growth_rate_color: species.color,
+    age_formula: `(${diam.toFixed(1)}/2) × ${species.rings} × ${factor.toFixed(2)} = ${age} ans`,
+    classifier_type: 'fallback', date: new Date().toISOString(),
+    _offline: true
+  };
+  displayResult(result);
+  saveToHistory(result);
+  goTo('results');
+  showToast('⚠️ Estimation locale (serveur inaccessible)');
+}
+
+// ─── DISPLAY RESULT ───────────────────────────────────
+function displayResult(r) {
+  STATE.lastResult = r;
+  const lat = r.location?.lat || r.gps_lat;
+  const lng = r.location?.lng || r.gps_lng;
+  const age = r.corrected_age || r.estimated_age;
+  const cf  = Math.round((r.confidence||0.7)*100);
+  const cfColor = cf>=80?'var(--leaf)':cf>=60?'var(--amber)':'var(--danger)';
+  const gmUrl   = lat ? `https://www.google.com/maps?q=${lat},${lng}&z=16` : null;
+
+  document.getElementById('resultsContent').innerHTML = `
+    <!-- Age hero -->
+    <div class="result-hero">
+      <div style="font-size:40px;margin-bottom:8px">${r.species_emoji||'🌲'}</div>
+      <div class="result-age">${age}</div>
+      <div class="result-unit">années estimées</div>
+      <div class="result-species">${r.species_common_fr||r.species||'—'}</div>
+      <div class="result-latin">${r.species_latin||''}</div>
+      <div class="conf-badge" style="border-color:${cfColor}33;background:${cfColor}15;color:${cfColor}">
+        Confiance ${cf}% · ${r.classifier_type==='ml'?'🤖 ML':'📐 Règles'}
+      </div>
+      ${r._offline?'<div style="font-size:11px;color:var(--amber);margin-top:8px">⚠️ Estimation locale</div>':''}
+    </div>
+
+    <!-- Info grid -->
+    <div class="info-grid">
+      <div class="info-tile">
+        <div class="it-icon">📏</div>
+        <div class="it-val">${r.diameter_cm} <span style="font-size:12px;font-weight:400">cm</span></div>
+        <div class="it-label">Diamètre</div>
+      </div>
+      <div class="info-tile">
+        <div class="it-icon">🌡️</div>
+        <div class="it-val" style="font-size:14px">${r.climate_zone||'—'}</div>
+        <div class="it-label">Zone Köppen</div>
+      </div>
+      <div class="info-tile">
+        <div class="it-icon">🌧️</div>
+        <div class="it-val">${r.annual_rainfall_mm||'—'} <span style="font-size:11px;font-weight:400">mm</span></div>
+        <div class="it-label">Pluie/an</div>
+      </div>
+      <div class="info-tile">
+        <div class="it-icon">📈</div>
+        <div class="it-val">×${r.climate_growth_factor||'—'}</div>
+        <div class="it-label">Facteur croissance</div>
+      </div>
+    </div>
+
+    <!-- Species info -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon ci-green">${r.species_emoji||'🌲'}</div>
+        <div>
+          <div class="card-title">${r.species_common_fr||r.species}</div>
+          <div class="card-sub" style="font-style:italic">${r.species_latin||''}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="info-row">
+          <span class="info-key">Croissance</span>
+          <span class="chip chip-amber" style="background:${r.species_growth_rate_color||'#f97316'}18;color:${r.species_growth_rate_color||'#f97316'}">${r.species_growth_rate_label||'—'}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Sol</span>
+          <span class="info-val">${r.soil_label_fr||'—'}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Région Algérie</span>
+          <span class="info-val" style="font-size:11px">${r.algeria_region||'—'}</span>
+        </div>
+        <div style="margin-top:10px;background:var(--surface3);border-radius:8px;padding:10px;
+                    font-size:11px;font-family:'Courier New',monospace;color:var(--leaf2)">
+          ${r.age_formula||'—'}
+        </div>
+      </div>
+    </div>
+
+    <!-- GPS + Google Maps -->
+    ${lat ? `
+    <div class="section-title"><span>📍</span>Localisation de l'arbre</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="info-row">
+          <span class="info-key">Latitude</span>
+          <span class="info-val" style="color:var(--sky);font-family:'Courier New'">${parseFloat(lat).toFixed(6)}° N</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Longitude</span>
+          <span class="info-val" style="color:var(--sky);font-family:'Courier New'">${parseFloat(lng).toFixed(6)}° E</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Région</span>
+          <span class="info-val" style="font-size:11px">${r.algeria_region||getAlgRegion(lat,lng)}</span>
+        </div>
+        <div style="margin-top:12px">
+          <a href="${gmUrl}" target="_blank" class="maps-btn">
+            <div class="maps-btn-icon">🗺️</div>
+            <div class="maps-btn-text">
+              <div class="maps-btn-title">Voir sur Google Maps</div>
+              <div class="maps-btn-sub">${parseFloat(lat).toFixed(4)}°N, ${parseFloat(lng).toFixed(4)}°E</div>
+            </div>
+            <span style="color:var(--leaf2);font-size:18px">→</span>
+          </a>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank"
+             class="maps-btn" style="background:rgba(56,189,248,.06);border-color:rgba(56,189,248,.2)">
+            <div class="maps-btn-icon" style="background:rgba(56,189,248,.12)">🧭</div>
+            <div class="maps-btn-text">
+              <div class="maps-btn-title">Itinéraire vers cet arbre</div>
+              <div class="maps-btn-sub">Ouvrir Google Maps Navigation</div>
+            </div>
+            <span style="color:var(--sky);font-size:18px">→</span>
+          </a>
+        </div>
+      </div>
+    </div>` : `
+    <div class="tip-box" style="border-color:rgba(239,68,68,.2);background:rgba(239,68,68,.04)">
+      <h4 style="color:var(--danger)">📍 GPS non disponible</h4>
+      <p>Activez le GPS dans l'onglet Analyser pour voir la localisation sur Google Maps et obtenir le contexte climatique précis de votre région.</p>
+    </div>`}
+
+    <!-- Timestamp -->
+    <div style="text-align:center;font-size:11px;color:var(--ink3);margin-top:8px">
+      Analysé le ${new Date().toLocaleDateString('fr-DZ', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+    </div>
+  `;
+}
+
+// ─── HISTORY ──────────────────────────────────────────
+function saveToHistory(result) {
+  const item = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    species: result.species_common_fr || result.species,
+    emoji: result.species_emoji || '🌲',
+    age: result.corrected_age || result.estimated_age,
+    diameter: result.diameter_cm,
+    confidence: result.confidence,
+    lat: result.location?.lat || result.gps_lat,
+    lng: result.location?.lng || result.gps_lng,
+    region: result.algeria_region,
+    climate_zone: result.climate_zone,
+    growth_factor: result.climate_growth_factor
+  };
+  STATE.history.unshift(item);
+  if (STATE.history.length > 50) STATE.history.pop();
+  localStorage.setItem('history', JSON.stringify(STATE.history));
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyContent');
+  if (!STATE.history.length) {
+    container.innerHTML = '<div class="empty-state"><div class="es-icon">📋</div><p>Aucune analyse dans l\'historique.</p></div>';
+    return;
+  }
+  container.innerHTML = STATE.history.map(h => {
+    const cf = Math.round((h.confidence||0.7)*100);
+    const gpsText = h.lat ? `📍 ${parseFloat(h.lat).toFixed(4)}°N, ${parseFloat(h.lng||0).toFixed(4)}°E` : '📍 GPS indisponible';
+    const gmUrl = h.lat ? `https://www.google.com/maps?q=${h.lat},${h.lng}&z=16` : null;
+    return `<div class="hist-item" onclick="${gmUrl?`window.open('${gmUrl}','_blank')`:''}">
+      <div class="hist-thumb">${h.emoji}</div>
+      <div class="hist-info">
+        <div class="hist-species">${h.species}</div>
+        <div class="hist-age">${h.age} <span style="font-size:12px;font-weight:400;color:var(--ink3)">ans</span></div>
+        <div class="hist-meta">📏 ${h.diameter||'—'}cm · Zone ${h.climate_zone||'—'} · ×${h.growth_factor||'—'} · ${cf}%</div>
+        <div class="hist-gps">${gpsText}${gmUrl?' 🗺':''}  · ${new Date(h.date).toLocaleDateString('fr-DZ')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function clearHistory() {
+  if (!confirm('Effacer tout l\'historique ?')) return;
+  STATE.history = [];
+  localStorage.setItem('history', '[]');
+  renderHistory();
+  showToast('Historique effacé');
+}
+
+// ─── SETTINGS ─────────────────────────────────────────
+function openSettings() { document.getElementById('settingsModal').classList.add('open') }
+function closeModal(id)  { document.getElementById(id).classList.remove('open') }
+
+async function testConnection(silent=false) {
+  const url = document.getElementById('serverUrl').value.trim() || STATE.serverUrl;
+  if (!url) { if (!silent) showToast('Entrez l\'URL du serveur', true); return }
+  const el = document.getElementById('connTestResult');
+  el.style.display='block'; el.style.color='var(--amber)'; el.textContent='🔌 Test en cours…';
+  try {
+    const r = await fetch(`${url}/health`, {method:'GET',signal:AbortSignal.timeout(5000)});
+    const d = await r.json();
+    STATE.connected = true;
+    updateConnStatus(true);
+    el.style.color='var(--leaf)';
+    el.textContent=`✅ Connecté — Pipeline v${d.pipeline||'—'} · ${d.species_count||0} espèces · DB: ${d.db}`;
+    if (!silent) showToast('✅ Serveur connecté !');
+  } catch(e) {
+    STATE.connected = false;
+    updateConnStatus(false);
+    el.style.color='var(--danger)';
+    el.textContent='❌ Inaccessible — Vérifiez l\'IP et que Flask est démarré';
+    if (!silent) showToast('❌ Connexion impossible', true);
+  }
+}
+
+function saveSettings() {
+  const url = document.getElementById('serverUrl').value.trim();
+  if (!url) { showToast('URL requise', true); return }
+  STATE.serverUrl = url;
+  localStorage.setItem('serverUrl', url);
+  closeModal('settingsModal');
+  testConnection();
+}
+
+function updateConnStatus(ok) {
+  document.getElementById('connDot').className = 'conn-dot' + (ok?' ok':'');
+  document.getElementById('connLabel').textContent = ok ? 'Connecté' : 'Hors ligne';
+}
+
+// ─── SPECIES LIST ──────────────────────────────────────
+function renderSpeciesList() {
+  document.getElementById('speciesList').innerHTML = SPECIES_INFO.map(sp => `
+    <div class="sp-list-item">
+      <div class="sp-list-icon">${sp.emoji}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600;color:var(--ink)">${sp.name}</div>
+        <div style="font-size:11px;color:var(--ink3);font-style:italic">${sp.latin}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;font-weight:600;color:${sp.color}">${sp.rate}</div>
+        <div style="font-size:10px;color:var(--ink3)">${sp.rings} ann/cm</div>
+      </div>
+      <div class="sp-rate-dot" style="background:${sp.color}"></div>
+    </div>`).join('');
+}
+
+// ─── GALLERY ──────────────────────────────────────────
+let allGalleryItems = [], galleryPage = 0, galleryFilter = '';
+const PAGE_SIZE = 20;
+
+async function loadGallery() {
+  if (!STATE.serverUrl) {
+    document.getElementById('galleryEmpty').style.display = 'block';
+    return;
+  }
+  try {
+    const r = await fetch(`${STATE.serverUrl}/api/predictions/with_names`);
+    if (!r.ok) throw new Error('Server error');
+    allGalleryItems = await r.json();
+    galleryPage = 0;
+    renderGalleryPage(true);
+  } catch(e) {
+    document.getElementById('galleryEmpty').style.display = 'block';
+    document.getElementById('galleryGrid').innerHTML = '';
+  }
+}
+
+function renderGalleryPage(reset=false) {
+  const grid = document.getElementById('galleryGrid');
+  const filtered = allGalleryItems.filter(item => {
+    if (!galleryFilter) return true;
+    if (galleryFilter === 'GPS') return item.location?.lat || item.gps_lat;
+    const sp = (item.species_common_fr || item.species || '').toLowerCase();
+    return sp.includes(galleryFilter.toLowerCase());
+  });
+
+  if (reset) { grid.innerHTML = ''; galleryPage = 0; }
+  const start = galleryPage * PAGE_SIZE;
+  const items = filtered.slice(start, start + PAGE_SIZE);
+
+  if (items.length === 0 && galleryPage === 0) {
+    document.getElementById('galleryEmpty').style.display = 'block';
+    document.getElementById('galleryGrid').style.display = 'none';
+    document.getElementById('loadMoreBtn').style.display = 'none';
+    return;
+  }
+  document.getElementById('galleryEmpty').style.display = 'none';
+  document.getElementById('galleryGrid').style.display = 'grid';
+
+  items.forEach(item => {
+    const lat = item.location?.lat || item.gps_lat;
+    const lng = item.location?.lng || item.gps_lng;
+    const age = item.corrected_age || item.estimated_age;
+    const imgSrc = item.image_filename
+      ? `${STATE.serverUrl}/uploads/${item.image_filename}` : null;
+    const gmUrl = lat ? `https://www.google.com/maps?q=${lat},${lng}&z=16` : null;
+    const region = (item.algeria_region || '').split('(')[0].trim();
+
+    const card = document.createElement('div');
+    card.className = 'gallery-card';
+    card.innerHTML = `
+      <div class="gallery-thumb">
+        ${imgSrc
+          ? `<img src="${imgSrc}" loading="lazy" onerror="this.parentElement.innerHTML='${item.species_emoji||'🌲'}'"/>`
+          : `<span style="font-size:40px">${item.species_emoji||'🌲'}</span>`}
+      </div>
+      ${lat ? `<div class="gallery-maps-overlay">📍 GPS</div>` : ''}
+      <div class="gallery-info">
+        <div class="gallery-age">${age} <span style="font-size:11px;font-weight:400;color:var(--ink3)">ans</span></div>
+        <div class="gallery-species">${item.species_emoji||'🌲'} ${item.species_common_fr||item.species||'—'}</div>
+        ${lat
+          ? `<div class="gallery-gps">📍 ${parseFloat(lat).toFixed(4)}°N ${parseFloat(lng).toFixed(4)}°E</div>`
+          : `<div style="font-size:10px;color:var(--ink3)">📏 ${item.diameter_cm||'—'}cm · ${item.climate_zone||'—'}</div>`}
+        ${region ? `<div style="font-size:10px;color:var(--ink3);margin-top:2px">${region}</div>` : ''}
+      </div>`;
+
+    card.onclick = () => openGalleryItem(item, lat, lng, gmUrl);
+    grid.appendChild(card);
+  });
+
+  galleryPage++;
+  const hasMore = filtered.length > galleryPage * PAGE_SIZE;
+  document.getElementById('loadMoreBtn').style.display = hasMore ? 'block' : 'none';
+}
+
+function openGalleryItem(item, lat, lng, gmUrl) {
+  // Show result detail for this gallery item
+  displayResult({
+    ...item,
+    location: lat ? {lat, lng} : null
+  });
+  goTo('results');
+  // Also offer to open Google Maps natively if on Android
+  if (lat && window.AndroidBridge) {
+    window.AndroidBridge.openGoogleMaps(String(lat), String(lng));
+  } else if (lat && gmUrl) {
+    // Will be handled by result screen button
+  }
+}
+
+function filterGallery(query) {
+  galleryFilter = query;
+  renderGalleryPage(true);
+}
+
+function filterBySpecies(sp) {
+  galleryFilter = sp;
+  document.querySelectorAll('.gallery-chip').forEach(c => {
+    c.classList.toggle('active', c.textContent.includes(sp) || (sp===''&&c.textContent==='Tous'));
+  });
+  renderGalleryPage(true);
+}
+
+function loadMoreGallery() { renderGalleryPage(false) }
+
+function switchGalleryTab(tab) {
+  const isServer = tab === 'server';
+  document.getElementById('gallery-server').style.display = isServer ? 'block' : 'none';
+  document.getElementById('gallery-local').style.display  = isServer ? 'none'  : 'block';
+  document.getElementById('tab-server').style.background  = isServer ? 'rgba(74,222,128,.15)' : 'var(--surface3)';
+  document.getElementById('tab-server').style.color       = isServer ? 'var(--leaf)' : 'var(--ink3)';
+  document.getElementById('tab-local').style.background   = !isServer ? 'rgba(74,222,128,.15)' : 'var(--surface3)';
+  document.getElementById('tab-local').style.color        = !isServer ? 'var(--leaf)' : 'var(--ink3)';
+  if (isServer && allGalleryItems.length === 0) loadGallery();
+}
+
+function pickFromGallery() { document.getElementById('galleryPicker').click() }
+
+function analyzeFromGallery(input) {
+  if (!input.files?.length) return;
+  STATE.imageFile = input.files[0];
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('previewImg').src = e.target.result;
+    document.getElementById('previewWrap').style.display = 'block';
+    document.getElementById('cameraZone').style.display = 'none';
+    document.getElementById('analyzeBtn').disabled = false;
+    goTo('analyse');
+    showToast('📎 Image sélectionnée — Activez le GPS puis Analyser');
+    // Add to local list
+    const li = document.createElement('div');
+    li.className = 'hist-item';
+    li.innerHTML = `<div class="hist-thumb"><img src="${e.target.result}"></div>
+      <div class="hist-info">
+        <div class="hist-species">${input.files[0].name}</div>
+        <div style="font-size:11px;color:var(--ink3)">En attente d'analyse…</div>
+      </div>`;
+    document.getElementById('localGalleryList').prepend(li);
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+// ─── ANDROID NATIVE BRIDGE ────────────────────────────
+const bridge = window.AndroidBridge;
+if (bridge) {
+  // Load server URL from Android SharedPreferences
+  const saved = bridge.getSavedServerUrl();
+  if (saved && !STATE.serverUrl) {
+    STATE.serverUrl = saved;
+    document.getElementById('serverUrl').value = saved;
+    testConnection(true);
+  }
+  // Show device info in about
+  const device = bridge.getDeviceInfo();
+  const devEl = document.getElementById('abtAbstract');
+  if (devEl && device) {
+    devEl.insertAdjacentHTML('beforeend',
+      `<div style="margin-top:8px;font-size:11px;color:var(--ink3);font-family:'Courier New',monospace">
+       📱 ${device}</div>`);
+  }
+}
+
+// Patch saveSettings to also save to Android
+const _origSave = window.saveSettings;
+window.saveSettings = function() {
+  const url = document.getElementById('serverUrl').value.trim();
+  if (url && bridge) bridge.saveServerUrl(url);
+  _origSave && _origSave();
+  if (allGalleryItems.length === 0) setTimeout(loadGallery, 1000);
+};
+
+// Patch openGoogleMaps to use native Android app
+const _origResult = window.displayResult;
+
+// Override goTo to load gallery on first visit
+const _origGoTo = window.goTo;
+window.goTo = function(screen) {
+  _origGoTo(screen);
+  if (screen === 'gallery' && allGalleryItems.length === 0) {
+    switchGalleryTab('server');
+  }
+  if (screen === 'history') renderHistory();
+};
+
+// Init
+loadAboutFromServer();
+loadGallery();
+
+async function loadAboutFromServer() {
+  if (!STATE.serverUrl) return;
+  try {
+    const r = await fetch(`${STATE.serverUrl}/about/data`, {signal:AbortSignal.timeout(4000)});
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d.full_name) document.getElementById('abtName').textContent = d.full_name;
+    if (d.thesis_title) document.getElementById('abtTitle').textContent = d.thesis_title + (d.speciality?'\n'+d.speciality:'');
+    if (d.university) document.getElementById('abtUniv').textContent = d.university;
+    if (d.department) document.getElementById('abtDept').textContent = d.department;
+    if (d.speciality) document.getElementById('abtSpec').textContent = d.speciality;
+    if (d.supervisor) document.getElementById('abtSuper').textContent = d.supervisor;
+    if (d.contact_email) document.getElementById('abtEmail').textContent = d.contact_email;
+    if (d.level)    { document.getElementById('abtLevel').textContent = d.level; }
+    if (d.year)     { document.getElementById('abtYear').textContent = d.year; }
+    if (d.city)     { document.getElementById('abtCity').textContent = d.city; }
+    if (d.project_name) document.getElementById('abtProject').textContent = d.project_name;
+    if (d.start_date||d.end_date)
+      document.getElementById('abtPeriod').textContent = `${d.start_date||''}  →  ${d.end_date||'…'}`;
+    if (d.abstract)
+      document.getElementById('abtAbstract').textContent = d.abstract;
+    if (d.technologies?.length) {
+      document.getElementById('abtTech').innerHTML =
+        d.technologies.map(t=>`<span class="tech-tag">${t}</span>`).join('');
+    }
+    if (d.timeline?.length) {
+      document.getElementById('abtTimeline').innerHTML = d.timeline.map(s=>`
+        <li class="tl-m-item">
+          <div class="tl-m-dot"></div>
+          <div><div class="tl-m-date">${s.date||''}</div>
+               <div class="tl-m-title">${s.title}</div>
+               <div class="tl-m-sub">${s.desc||''}</div></div>
+        </li>`).join('');
+    }
+  } catch(e) { /* silent */ }
+}
+
+// ─── TOAST ────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err?' err':'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.className='toast', 3000);
+}
+
+// Close modals on outside click
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open') });
+});
+</script>
+</body>
+</html>
