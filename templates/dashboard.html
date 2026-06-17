@@ -356,7 +356,7 @@
           dots.children[i].classList.add('active');
         }
         function next(){ go(i+1) } function prev(){ go(i-1) }
-        function start(){ timer = setInterval(next, 4000) }
+        function start(){ timer = setInterval(next, 6000) }
         function toggle(){
           paused = !paused;
           if (paused){ clearInterval(timer); pBtn.textContent='▶ Play' }
