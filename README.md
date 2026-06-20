@@ -24,7 +24,7 @@ python init_db.py
 python app.py
 ```
 
-Ouvrir : **http://localhost:5001**
+Ouvrir : **https://localhost:5001**
 
 ---
 
@@ -75,7 +75,7 @@ Image arbre
     │
     ├─ OpenCV → Estimation diamètre tronc
     │
-    ├─ CNN/ML → Classification espèce (8 espèces DZ)
+    ├─ CNN/ML → Classification espèce (10 espèces DZ)
     │           Accuracy: ~92% (cross-validation 5-fold)
     │
     ├─ Open-Meteo → Données climatiques réelles
